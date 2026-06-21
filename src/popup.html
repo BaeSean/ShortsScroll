@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ShortsScroll</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <div>
+          <h1>ShortsScroll</h1>
+          <p data-i18n="appSubtitle"></p>
+        </div>
+        <label class="switch" data-i18n-title="toggleTitle">
+          <input id="enabled" type="checkbox">
+          <span></span>
+        </label>
+      </header>
+
+      <nav class="tabs" aria-label="ShortsScroll">
+        <button class="tab-button is-active" type="button" data-tab="general" data-i18n="tabGeneral"></button>
+        <button class="tab-button" type="button" data-tab="filters" data-i18n="tabFilters"></button>
+        <button class="tab-button" type="button" data-tab="history" data-i18n="tabHistory"></button>
+        <button class="tab-button" type="button" data-tab="backup" data-i18n="tabBackup"></button>
+      </nav>
+
+      <section class="tab-panel is-active" data-panel="general">
+        <section class="section">
+          <label class="field">
+            <span data-i18n="language"></span>
+            <select id="language">
+              <option value="ko" data-i18n="korean"></option>
+              <option value="en" data-i18n="english"></option>
+              <option value="ja" data-i18n="japanese"></option>
+            </select>
+          </label>
+        </section>
+
+        <section class="section checks">
+          <label>
+            <input id="pauseOnInteraction" type="checkbox">
+            <span data-i18n="pauseOnInteraction"></span>
+          </label>
+          <label>
+            <input id="showBadge" type="checkbox">
+            <span data-i18n="showBadge"></span>
+          </label>
+          <label>
+            <input id="debugMode" type="checkbox">
+            <span data-i18n="debugMode"></span>
+          </label>
+        </section>
+      </section>
+
+      <section class="tab-panel" data-panel="filters">
+        <section class="section">
+          <label class="stacked">
+            <span data-i18n="forceSkipChannels"></span>
+            <textarea id="channelBlocklist" rows="3" data-i18n-placeholder="forceSkipChannelsPlaceholder"></textarea>
+          </label>
+          <label class="stacked">
+            <span data-i18n="forceSkipKeywords"></span>
+            <textarea id="keywordSkiplist" rows="3" data-i18n-placeholder="skipKeywordsPlaceholder"></textarea>
+          </label>
+          <button id="testFilter" class="wide-button" type="button" data-i18n="testFilter"></button>
+          <div id="filterTestResult" class="test-result" hidden></div>
+        </section>
+      </section>
+
+      <section class="tab-panel" data-panel="history">
+        <section class="section stat-row">
+          <span data-i18n="sessionCount"></span>
+          <strong><span id="sessionCount">0</span><span id="countUnit"></span></strong>
+        </section>
+        <section class="section actions">
+          <button id="resetSession" type="button" data-i18n="resetSession"></button>
+          <button id="clearHistory" type="button" data-i18n="clearHistory"></button>
+        </section>
+        <section class="section history-list" id="historyList"></section>
+      </section>
+
+      <section class="tab-panel" data-panel="backup">
+        <section class="section actions">
+          <button id="exportSettings" type="button" data-i18n="exportSettings"></button>
+          <button id="importSettings" type="button" data-i18n="importSettings"></button>
+          <input id="importSettingsFile" type="file" accept="application/json,.json" hidden>
+        </section>
+        <section class="section actions">
+          <button id="resetSettings" type="button" data-i18n="resetSettings"></button>
+        </section>
+      </section>
+
+      <footer class="footer">
+        <span data-i18n="shortcutToggle"></span>
+      </footer>
+    </main>
+    <script src="i18n.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
