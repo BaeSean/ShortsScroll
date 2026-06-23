@@ -1,5 +1,28 @@
 # ShortsScroll Release Notes
 
+## 0.5.0
+
+### Added
+
+- Added an on-page quick panel opened from the Shorts status badge arrow.
+- Quick panel includes two focused tabs: History and Keywords.
+- History tab supports local history search and opens saved Shorts in the current tab.
+- Keywords tab edits force-skip channels and force-skip keywords without opening the toolbar popup.
+
+### Changed
+
+- Quick panel appears inside the YouTube page and closes on outside click or `Esc`.
+- Keyword panel saves channel and keyword edits with a short debounce to reduce storage writes.
+
+### Fixed
+
+- Fixed Korean IME input issues in the quick panel history search by updating only search results instead of rerendering the search field.
+- Removed the previous separate-window settings behavior that could be blocked by Chrome or extensions.
+
+### Package
+
+- Upload file: `dist/ShortsScroll-0.5.0.zip`
+
 ## 0.4.1
 
 ### Changed

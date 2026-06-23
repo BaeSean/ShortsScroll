@@ -4,9 +4,9 @@ Last checked: 2026-06-23
 
 ## Package
 
-- Upload ZIP: `dist/ShortsScroll-0.4.1.zip`
+- Upload ZIP: `dist/ShortsScroll-0.5.0.zip`
 - Extracted test folder: `release-check`
-- Version: `0.4.1`
+- Version: `0.5.0`
 - Manifest version: `3`
 
 ## Automated Checks
@@ -23,7 +23,7 @@ Last checked: 2026-06-23
 
 ## Manual Checks
 
-Status: required for `0.4.1`.
+Status: required for `0.5.0`.
 
 Install from the extracted `release-check` folder with Chrome `Load unpacked`, then verify:
 
@@ -40,7 +40,11 @@ Install from the extracted `release-check` folder with Chrome `Load unpacked`, t
 - History count matches the number of Shorts saved in local history.
 - History search filters items by title, channel, URL, or watched time.
 - Clicking a history item opens that Short in the current tab.
-- History clear and counter reset work.
+- On-page badge arrow opens the quick panel without opening a new browser window.
+- Quick panel closes when clicking outside or pressing `Esc`.
+- Quick panel History tab supports Korean search input without duplicated/reversed text.
+- Quick panel Keywords tab saves channel and keyword filter edits.
+- History clear resets the saved Shorts count to 0.
 - Settings export/import work.
 
 Additional manual navigation regression check:

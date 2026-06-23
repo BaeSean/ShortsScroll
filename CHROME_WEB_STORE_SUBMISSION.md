@@ -5,7 +5,7 @@
 Upload:
 
 ```text
-dist/ShortsScroll-0.4.1.zip
+dist/ShortsScroll-0.5.0.zip
 ```
 
 The ZIP has `manifest.json` at the top level and includes only extension files.
@@ -77,6 +77,7 @@ Core features:
 - Keep a local watch history of recent Shorts, including title, channel, thumbnail, and watched time.
 - Show the number of Shorts currently saved in local history.
 - Search local Shorts history and open a saved Short from the popup.
+- Open a lightweight on-page quick panel from the Shorts page badge for History and Keywords.
 - Export and import settings as a JSON backup.
 - Supports Korean, English, and Japanese in the popup.
 
@@ -209,8 +210,8 @@ Generated local assets:
 
 ## Final Pre-submit Checklist
 
-- Load unpacked from a clean folder extracted from `dist/ShortsScroll-0.4.1.zip`.
-- Confirm `manifest.json` version is `0.4.1`.
+- Load unpacked from a clean folder extracted from `dist/ShortsScroll-0.5.0.zip`.
+- Confirm `manifest.json` version is `0.5.0`.
 - Confirm popup tabs work.
 - Confirm auto-advance works.
 - Confirm comments-open replay works.

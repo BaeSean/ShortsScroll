@@ -3,7 +3,7 @@
 ## Upload Package
 
 ```text
-dist/ShortsScroll-0.4.1.zip
+dist/ShortsScroll-0.5.0.zip
 ```
 
 Before upload, install the extracted `release-check` folder with Chrome `Load unpacked` and complete `PRE_SUBMIT_CHECK.md`.
@@ -37,6 +37,7 @@ ShortsScroll은 YouTube Shorts를 볼 때 반복적인 수동 스크롤을 줄�
 - 최근 시청한 Shorts의 제목, 채널, 썸네일, 시청 시간을 로컬 기록으로 확인할 수 있습니다.
 - 현재 로컬 기록에 남아 있는 Shorts 개수를 확인할 수 있습니다.
 - 로컬 Shorts 기록을 검색하고 저장된 Shorts로 바로 이동할 수 있습니다.
+- Shorts 화면의 상태표시에서 기록과 키워드 간이창을 바로 열 수 있습니다.
 - 설정을 JSON 파일로 내보내거나 가져올 수 있습니다.
 - 한국어, 영어, 일본어 UI를 지원합니다.
 

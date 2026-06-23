@@ -16,6 +16,7 @@ ShortsScroll is a Chrome extension that automatically moves to the next YouTube 
 - Search local Shorts history and open a saved Short from the popup.
 - Settings backup and restore with JSON export/import.
 - On-page status badge.
+- On-page quick panel with History and Keywords tabs.
 - Popup languages: Korean, English, Japanese.
 - Optional debug console logs.
 
@@ -66,6 +67,7 @@ Channel filters only match collected channel information. Keyword filters use th
 - Let a video reach the end to auto-advance.
 - Press `A` to toggle auto-advance.
 - Open the popup to adjust filters, view history, or manage backups.
+- Use the on-page badge arrow to open the quick History/Keywords panel.
 
 ## Release Checklist
 
@@ -83,7 +85,7 @@ Channel filters only match collected channel information. Keyword filters use th
 
 ## Chrome Web Store
 
-- Upload package: `dist/ShortsScroll-0.4.1.zip`.
+- Upload package: `dist/ShortsScroll-0.5.0.zip`.
 - Submission notes: `CHROME_WEB_STORE_SUBMISSION.md`.
 - Quick copy fields: `STORE_FORM_QUICK_COPY.md`.
 - Privacy policy draft: `PRIVACY_POLICY.md`.

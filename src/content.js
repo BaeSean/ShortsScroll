@@ -25,6 +25,11 @@ let filterCheckTimers = [];
 let settingsPollTimer = 0;
 let lastSettingsSignature = "";
 let manualNavigationSuppressUntil = 0;
+let settingsPanel = null;
+let settingsPanelTab = "history";
+let panelHistoryItems = [];
+let panelHistorySearch = "";
+let panelSettingsSaveTimers = {};
 
 installGlobalErrorGuard();
 registerStorageChangeListener();
@@ -1297,16 +1302,23 @@ function updateBadge(overrideText) {
       return;
     }
     if (!badge) {
-      badge = document.createElement("button");
-      badge.type = "button";
+      badge = document.createElement("div");
       badge.id = "shorts-scroll-badge";
-      badge.addEventListener("click", toggleEnabled);
+      badge.innerHTML = `
+        <button id="shorts-scroll-badge-toggle" type="button"></button>
+        <button id="shorts-scroll-badge-settings" type="button" aria-label="Settings">›</button>
+      `;
+      badge.querySelector("#shorts-scroll-badge-toggle")?.addEventListener("click", toggleEnabled);
+      badge.querySelector("#shorts-scroll-badge-settings")?.addEventListener("click", toggleSettingsPanel);
       document.documentElement.appendChild(badge);
       injectBadgeStyle();
     }
-    badge.title = t("badgeTitle");
+    const toggleButton = badge.querySelector("#shorts-scroll-badge-toggle");
+    const settingsButton = badge.querySelector("#shorts-scroll-badge-settings");
     const label = overrideText ? t(overrideText) : settings.enabled ? t("badgeOn") : t("badgeOff");
-    badge.textContent = `ShortsScroll ${label}`;
+    toggleButton.textContent = `ShortsScroll ${label}`;
+    toggleButton.title = t("badgeTitle");
+    settingsButton.title = t("badgeSettingsTitle");
     badge.dataset.enabled = String(settings.enabled);
   } catch (error) {
     handleExtensionError(error);
@@ -1314,6 +1326,7 @@ function updateBadge(overrideText) {
 }
 
 function removeBadge() {
+  closeSettingsPanel();
   badge?.remove();
   badge = null;
 }
@@ -1328,17 +1341,199 @@ function injectBadgeStyle() {
       right: 20px;
       bottom: 22px;
       z-index: 2147483647;
+      display: inline-flex;
+      align-items: stretch;
       border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 8px;
       background: rgba(15, 15, 15, 0.82);
       color: #fff;
       font: 600 12px/1.2 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      padding: 9px 11px;
-      cursor: pointer;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+    #shorts-scroll-badge button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    #shorts-scroll-badge-toggle {
+      padding: 9px 10px 9px 11px;
+    }
+    #shorts-scroll-badge-settings {
+      min-width: 28px;
+      border-left: 1px solid rgba(255, 255, 255, 0.16) !important;
+      padding: 0 8px;
+      font-size: 17px !important;
+      line-height: 1 !important;
+    }
+    #shorts-scroll-badge button:hover,
+    #shorts-scroll-badge button:focus-visible {
+      background: rgba(255, 255, 255, 0.12);
     }
     #shorts-scroll-badge[data-enabled="false"] {
       opacity: 0.62;
+    }
+    #shorts-scroll-panel {
+      position: fixed;
+      right: 20px;
+      bottom: 64px;
+      z-index: 2147483647;
+      width: min(320px, calc(100vw - 32px));
+      box-sizing: border-box;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      background: rgba(18, 18, 18, 0.96);
+      color: #fff;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.38);
+      font: 500 12px/1.35 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+    #shorts-scroll-panel header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    #shorts-scroll-panel strong {
+      font-size: 13px;
+    }
+    #shorts-scroll-panel button,
+    #shorts-scroll-panel input,
+    #shorts-scroll-panel select,
+    #shorts-scroll-panel textarea {
+      font: inherit;
+    }
+    #shorts-scroll-panel-close {
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #ddd;
+      cursor: pointer;
+      font-size: 18px !important;
+      line-height: 1 !important;
+      padding: 4px 7px;
+    }
+    #shorts-scroll-panel-close:hover,
+    #shorts-scroll-panel-close:focus-visible {
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .shorts-scroll-panel-body {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      max-height: min(520px, calc(100vh - 110px));
+      overflow: auto;
+    }
+    .shorts-scroll-panel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .shorts-scroll-panel-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .shorts-scroll-panel-stack {
+      display: grid;
+      gap: 6px;
+    }
+    #shorts-scroll-panel select,
+    #shorts-scroll-panel textarea {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 7px;
+      background: #202020;
+      color: #fff;
+    }
+    #shorts-scroll-panel select {
+      height: 30px;
+      padding: 0 8px;
+    }
+    #shorts-scroll-panel textarea {
+      min-height: 56px;
+      resize: vertical;
+      padding: 8px;
+    }
+    .shorts-scroll-panel-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 10px 12px 0;
+    }
+    .shorts-scroll-panel-tab {
+      min-height: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 7px;
+      background: #222;
+      color: #fff;
+      cursor: pointer;
+    }
+    .shorts-scroll-panel-tab[aria-selected="true"] {
+      border-color: #ff3d55;
+      background: #3a1d24;
+    }
+    #shorts-scroll-panel input[type="search"] {
+      width: 100%;
+      box-sizing: border-box;
+      height: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 7px;
+      background: #202020;
+      color: #fff;
+      padding: 0 8px;
+    }
+    .shorts-scroll-panel-history-list {
+      display: grid;
+      gap: 7px;
+      max-height: 310px;
+      overflow: auto;
+    }
+    .shorts-scroll-panel-history-item {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 9px;
+      align-items: center;
+      width: 100%;
+      min-height: 58px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      background: #202020;
+      color: #fff;
+      padding: 6px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .shorts-scroll-panel-history-item:hover,
+    .shorts-scroll-panel-history-item:focus-visible {
+      border-color: #ff3d55;
+      background: #2a1d22;
+    }
+    .shorts-scroll-panel-history-thumb {
+      width: 42px;
+      height: 56px;
+      border-radius: 5px;
+      background: #2a2a2a;
+      object-fit: cover;
+    }
+    .shorts-scroll-panel-history-title {
+      display: block;
+      color: #fff;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .shorts-scroll-panel-history-meta,
+    .shorts-scroll-panel-empty {
+      display: block;
+      color: #aaa;
+      font-size: 11px;
+      line-height: 1.35;
     }
   `;
   document.documentElement.appendChild(style);
@@ -1349,6 +1544,222 @@ function toggleEnabled() {
   safeStorageSet({ enabled: settings.enabled });
   if (!settings.enabled) clearPendingAdvance();
   updateBadge();
+}
+
+function toggleSettingsPanel(event) {
+  event?.stopPropagation();
+  if (settingsPanel) {
+    closeSettingsPanel();
+    return;
+  }
+  openSettingsPanel();
+}
+
+function openSettingsPanel() {
+  try {
+    settingsPanel = document.createElement("section");
+    settingsPanel.id = "shorts-scroll-panel";
+    settingsPanel.addEventListener("click", (event) => event.stopPropagation());
+    settingsPanel.addEventListener("input", handleSettingsPanelInput);
+    settingsPanel.addEventListener("change", handleSettingsPanelInput);
+    settingsPanel.addEventListener("click", handleSettingsPanelClick);
+    renderSettingsPanel();
+    document.documentElement.appendChild(settingsPanel);
+    loadPanelHistory();
+    window.setTimeout(() => {
+      document.addEventListener("pointerdown", handleSettingsPanelOutsideClick, true);
+      document.addEventListener("keydown", handleSettingsPanelKeydown, true);
+    }, 0);
+  } catch (error) {
+    handleExtensionError(error);
+  }
+}
+
+function closeSettingsPanel() {
+  settingsPanel?.remove();
+  settingsPanel = null;
+  document.removeEventListener("pointerdown", handleSettingsPanelOutsideClick, true);
+  document.removeEventListener("keydown", handleSettingsPanelKeydown, true);
+}
+
+function renderSettingsPanel() {
+  if (!settingsPanel) return;
+  settingsPanel.innerHTML = `
+    <header>
+      <strong>ShortsScroll</strong>
+      <button id="shorts-scroll-panel-close" type="button" title="${escapeAttribute(t("panelClose"))}">×</button>
+    </header>
+    <nav class="shorts-scroll-panel-tabs" aria-label="ShortsScroll">
+      <button class="shorts-scroll-panel-tab" type="button" data-panel-tab="history" aria-selected="${settingsPanelTab === "history"}">${escapeHtml(t("tabHistory"))}</button>
+      <button class="shorts-scroll-panel-tab" type="button" data-panel-tab="keywords" aria-selected="${settingsPanelTab === "keywords"}">${escapeHtml(t("panelKeywordsTab"))}</button>
+    </nav>
+    <div class="shorts-scroll-panel-body">
+      ${settingsPanelTab === "history" ? renderPanelHistoryTab() : renderPanelKeywordsTab()}
+    </div>
+  `;
+  settingsPanel.querySelector("#shorts-scroll-panel-close")?.addEventListener("click", closeSettingsPanel);
+}
+
+function renderPanelHistoryTab() {
+  return `
+    <label class="shorts-scroll-panel-stack">
+      <span>${escapeHtml(t("historySearch"))} · ${panelHistoryItems.length}${escapeHtml(t("countUnit"))}</span>
+      <input type="search" data-panel-history-search value="${escapeAttribute(panelHistorySearch)}" placeholder="${escapeAttribute(t("historySearchPlaceholder"))}">
+    </label>
+    <div class="shorts-scroll-panel-history-list">${renderPanelHistoryList()}</div>
+  `;
+}
+
+function renderPanelHistoryList() {
+  const visibleItems = filterPanelHistoryItems();
+  if (!panelHistoryItems.length) return `<div class="shorts-scroll-panel-empty">${escapeHtml(t("historyEmpty"))}</div>`;
+  if (!visibleItems.length) return `<div class="shorts-scroll-panel-empty">${escapeHtml(t("historySearchNoResults"))}</div>`;
+  return visibleItems.map(renderPanelHistoryItem).join("");
+}
+
+function updatePanelHistoryList() {
+  const list = settingsPanel?.querySelector(".shorts-scroll-panel-history-list");
+  if (list) list.innerHTML = renderPanelHistoryList();
+}
+
+function renderPanelHistoryItem(item) {
+  const thumbnail = item.thumbnail
+    ? `<img class="shorts-scroll-panel-history-thumb" src="${escapeAttribute(item.thumbnail)}" alt="">`
+    : `<div class="shorts-scroll-panel-history-thumb"></div>`;
+  return `<button class="shorts-scroll-panel-history-item" type="button" data-history-url="${escapeAttribute(item.url || "")}">
+    ${thumbnail}
+    <span>
+      <span class="shorts-scroll-panel-history-title">${escapeHtml(item.title || "-")}</span>
+      <span class="shorts-scroll-panel-history-meta">${escapeHtml([item.channel, formatPanelHistoryTime(item.watchedAt)].filter(Boolean).join(" · ") || "-")}</span>
+    </span>
+  </button>`;
+}
+
+function renderPanelKeywordsTab() {
+  return `
+    ${renderPanelTextarea("channelBlocklist", t("forceSkipChannels"), settings.channelBlocklist, t("forceSkipChannelsPlaceholder"))}
+    ${renderPanelTextarea("keywordSkiplist", t("forceSkipKeywords"), settings.keywordSkiplist, t("skipKeywordsPlaceholder"))}
+  `;
+}
+
+function renderPanelTextarea(key, label, value, placeholder) {
+  return `<label class="shorts-scroll-panel-stack">
+    <span>${escapeHtml(label)}</span>
+    <textarea data-setting="${key}" placeholder="${escapeAttribute(placeholder)}">${escapeHtml(value)}</textarea>
+  </label>`;
+}
+
+function handleSettingsPanelInput(event) {
+  const target = event.target;
+  if (target?.hasAttribute?.("data-panel-history-search")) {
+    panelHistorySearch = target.value;
+    updatePanelHistoryList();
+    return;
+  }
+  const key = target?.dataset?.setting;
+  if (!key) return;
+  const value = target.type === "checkbox" ? target.checked : target.value;
+  settings = normalizeSettings({ ...settings, [key]: value });
+  if (key === "language") {
+    safeStorageSet({ [key]: value });
+    updateBadge();
+    renderSettingsPanel();
+  } else {
+    savePanelSetting(key, value);
+    updateBadge();
+  }
+  if (!settings.showBadge) closeSettingsPanel();
+}
+
+function savePanelSetting(key, value) {
+  if (!["channelBlocklist", "keywordSkiplist"].includes(key)) {
+    safeStorageSet({ [key]: value });
+    return;
+  }
+  window.clearTimeout(panelSettingsSaveTimers[key]);
+  panelSettingsSaveTimers[key] = window.setTimeout(() => {
+    safeStorageSet({ [key]: value });
+    delete panelSettingsSaveTimers[key];
+    scheduleFilterChecks();
+  }, 250);
+}
+
+function handleSettingsPanelClick(event) {
+  const tab = event.target.closest("[data-panel-tab]");
+  if (tab) {
+    settingsPanelTab = tab.dataset.panelTab;
+    renderSettingsPanel();
+    if (settingsPanelTab === "history") loadPanelHistory();
+    return;
+  }
+  const historyItem = event.target.closest("[data-history-url]");
+  if (historyItem?.dataset.historyUrl) {
+    location.href = historyItem.dataset.historyUrl;
+    closeSettingsPanel();
+  }
+}
+
+function loadPanelHistory() {
+  try {
+    chrome.storage.local.get({ shortHistory: [] }, ({ shortHistory }) => {
+      panelHistoryItems = Array.isArray(shortHistory) ? shortHistory : [];
+      renderSettingsPanel();
+    });
+  } catch (error) {
+    debug("load panel history failed", { message: error?.message });
+  }
+}
+
+function filterPanelHistoryItems() {
+  const query = normalizePanelSearchText(panelHistorySearch);
+  if (!query) return panelHistoryItems;
+  return panelHistoryItems.filter((item) => normalizePanelSearchText([
+    item.title,
+    item.channel,
+    item.url,
+    formatPanelHistoryTime(item.watchedAt)
+  ].join(" ")).includes(query));
+}
+
+function formatPanelHistoryTime(value) {
+  if (!value) return "";
+  try {
+    return new Intl.DateTimeFormat(settings.language, {
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit"
+    }).format(new Date(value));
+  } catch {
+    return "";
+  }
+}
+
+function normalizePanelSearchText(value) {
+  return String(value || "").toLocaleLowerCase().replace(/\s+/g, " ").trim();
+}
+
+function handleSettingsPanelOutsideClick(event) {
+  if (settingsPanel?.contains(event.target) || badge?.contains?.(event.target)) return;
+  closeSettingsPanel();
+}
+
+function handleSettingsPanelKeydown(event) {
+  if (event.key === "Escape") closeSettingsPanel();
+}
+
+function escapeHtml(value) {
+  return String(value || "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function escapeAttribute(value) {
+  return escapeHtml(value);
 }
 
 function handleKeydown(event) {
@@ -1382,7 +1793,7 @@ function isManualNavigationSuppressed() {
 }
 
 function markInteraction(event) {
-  if (event.target === badge) return;
+  if (event.target === badge || badge?.contains?.(event.target) || settingsPanel?.contains?.(event.target)) return;
   if (isMeaningfulInteractionTarget(event.target)) {
     lastMeaningfulInteractionAt = Date.now();
     lastMeaningfulInteractionTarget = event.target;
@@ -1425,6 +1836,10 @@ function registerStorageChangeListener() {
     chrome.storage.onChanged.addListener((changes, areaName) => {
       if (areaName === "sync") handleSyncStorageChanges(changes);
       if (areaName === "local" && changes.advancedCount) advancedCount = Number(changes.advancedCount.newValue) || 0;
+      if (areaName === "local" && changes.shortHistory && settingsPanel) {
+        panelHistoryItems = Array.isArray(changes.shortHistory.newValue) ? changes.shortHistory.newValue : [];
+        if (settingsPanelTab === "history") renderSettingsPanel();
+      }
     });
   } catch (error) {
     handleExtensionError(error);
