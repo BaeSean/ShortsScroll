@@ -12,9 +12,8 @@ const controls = {
 
 const tabs = Array.from(document.querySelectorAll(".tab-button"));
 const panels = Array.from(document.querySelectorAll(".tab-panel"));
-const sessionCount = document.getElementById("sessionCount");
+const historyCount = document.getElementById("historyCount");
 const countUnit = document.getElementById("countUnit");
-const resetSession = document.getElementById("resetSession");
 const resetSettings = document.getElementById("resetSettings");
 const clearHistory = document.getElementById("clearHistory");
 const exportSettings = document.getElementById("exportSettings");
@@ -33,16 +32,9 @@ chrome.storage.sync.get(DEFAULT_SETTINGS, (stored) => {
   applySettings(settings);
 });
 
-chrome.storage.local.get({ advancedCount: 0 }, ({ advancedCount }) => {
-  sessionCount.textContent = String(advancedCount || 0);
-});
-
 loadHistory();
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName === "local" && changes.advancedCount) {
-    sessionCount.textContent = String(changes.advancedCount.newValue || 0);
-  }
   if (areaName === "local" && changes.shortHistory) {
     renderHistory(changes.shortHistory.newValue || []);
   }
@@ -58,13 +50,6 @@ for (const [key, control] of Object.entries(controls)) {
     control.addEventListener("input", debounce(() => saveControl(key, control), 200));
   }
 }
-
-resetSession.addEventListener("click", () => {
-  if (!confirm(shortsScrollT(currentLanguage, "confirmResetSession"))) return;
-  const resetCounterAt = Date.now();
-  chrome.storage.local.set({ advancedCount: 0 });
-  chrome.storage.sync.set({ resetCounterAt });
-});
 
 clearHistory.addEventListener("click", () => {
   chrome.storage.local.set({ shortHistory: [] });
@@ -132,6 +117,7 @@ function loadHistory() {
 function renderHistory(items) {
   if (!historyList) return;
   historyItems = Array.isArray(items) ? items : [];
+  updateHistoryCount();
   const visibleItems = filterHistoryItems(historyItems, historySearch.value);
   if (!historyItems.length) {
     historyList.innerHTML = `<div class="history-empty">${escapeHtml(shortsScrollT(currentLanguage, "historyEmpty"))}</div>`;
@@ -142,6 +128,10 @@ function renderHistory(items) {
     return;
   }
   historyList.innerHTML = visibleItems.map(renderHistoryItem).join("");
+}
+
+function updateHistoryCount() {
+  historyCount.textContent = String(historyItems.length);
 }
 
 function filterHistoryItems(items, query) {

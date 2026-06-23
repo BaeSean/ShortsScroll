@@ -12,6 +12,7 @@ ShortsScroll is a Chrome extension that automatically moves to the next YouTube 
 - Force-skip filters for channels and keywords.
 - Current Short filter test from the popup.
 - Watch history tab with channel, title, thumbnail, and watched time.
+- History count shows the number of Shorts currently saved in local history.
 - Search local Shorts history and open a saved Short from the popup.
 - Settings backup and restore with JSON export/import.
 - On-page status badge.
@@ -82,7 +83,7 @@ Channel filters only match collected channel information. Keyword filters use th
 
 ## Chrome Web Store
 
-- Upload package: `dist/ShortsScroll-0.4.0.zip`.
+- Upload package: `dist/ShortsScroll-0.4.1.zip`.
 - Submission notes: `CHROME_WEB_STORE_SUBMISSION.md`.
 - Quick copy fields: `STORE_FORM_QUICK_COPY.md`.
 - Privacy policy draft: `PRIVACY_POLICY.md`.

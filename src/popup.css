@@ -200,6 +200,10 @@ textarea {
   gap: 8px;
 }
 
+.actions button:only-child {
+  grid-column: 1 / -1;
+}
+
 .wide-button {
   width: 100%;
 }

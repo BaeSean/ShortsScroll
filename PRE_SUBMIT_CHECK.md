@@ -4,9 +4,9 @@ Last checked: 2026-06-23
 
 ## Package
 
-- Upload ZIP: `dist/ShortsScroll-0.4.0.zip`
+- Upload ZIP: `dist/ShortsScroll-0.4.1.zip`
 - Extracted test folder: `release-check`
-- Version: `0.4.0`
+- Version: `0.4.1`
 - Manifest version: `3`
 
 ## Automated Checks
@@ -23,7 +23,7 @@ Last checked: 2026-06-23
 
 ## Manual Checks
 
-Status: required for `0.4.0`.
+Status: required for `0.4.1`.
 
 Install from the extracted `release-check` folder with Chrome `Load unpacked`, then verify:
 
@@ -37,6 +37,7 @@ Install from the extracted `release-check` folder with Chrome `Load unpacked`, t
 - Keyword filters match title/content text, not channel names.
 - Current Short filter test updates without page refresh.
 - Current/recent Shorts appear in History.
+- History count matches the number of Shorts saved in local history.
 - History search filters items by title, channel, URL, or watched time.
 - Clicking a history item opens that Short in the current tab.
 - History clear and counter reset work.

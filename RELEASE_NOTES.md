@@ -1,5 +1,16 @@
 # ShortsScroll Release Notes
 
+## 0.4.1
+
+### Changed
+
+- Changed the History tab counter from session auto-advance count to saved Shorts history count.
+- Removed the now-unneeded counter reset button from the History tab.
+
+### Package
+
+- Upload file: `dist/ShortsScroll-0.4.1.zip`
+
 ## 0.4.0
 
 ### Added
