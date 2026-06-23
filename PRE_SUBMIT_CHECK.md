@@ -1,12 +1,12 @@
 # Pre-submit Check
 
-Last checked: 2026-06-21
+Last checked: 2026-06-23
 
 ## Package
 
-- Upload ZIP: `dist/ShortsScroll-0.3.0.zip`
+- Upload ZIP: `dist/ShortsScroll-0.3.1.zip`
 - Extracted test folder: `release-check`
-- Version: `0.3.0`
+- Version: `0.3.1`
 - Manifest version: `3`
 
 ## Automated Checks
@@ -23,9 +23,9 @@ Last checked: 2026-06-21
 
 ## Manual Checks
 
-Status: passed by manual test.
+Status: required for `0.3.1`.
 
-Installed from the extracted `release-check` folder with Chrome `Load unpacked`, then verified:
+Install from the extracted `release-check` folder with Chrome `Load unpacked`, then verify:
 
 - Popup opens normally.
 - General, Filters, History, and Backup tabs switch correctly.
@@ -39,6 +39,12 @@ Installed from the extracted `release-check` folder with Chrome `Load unpacked`,
 - Current/recent Shorts appear in History.
 - History clear and counter reset work.
 - Settings export/import work.
+
+Additional `0.3.1` regression check:
+
+- While a Shorts video is playing, press `ArrowDown` near the middle of the video. It should move to only the next video.
+- Press `ArrowDown` again near the end of a video. It should move to only the next video, not the video after that.
+- Repeat once with `ArrowUp` if there is a previous Short available.
 
 ## Publisher Action Items
 

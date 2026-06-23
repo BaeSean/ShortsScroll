@@ -3,7 +3,7 @@
 ## Upload Package
 
 ```text
-dist/ShortsScroll-0.3.0.zip
+dist/ShortsScroll-0.3.1.zip
 ```
 
 Before upload, install the extracted `release-check` folder with Chrome `Load unpacked` and complete `PRE_SUBMIT_CHECK.md`.

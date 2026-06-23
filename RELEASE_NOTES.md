@@ -1,5 +1,16 @@
 # ShortsScroll Release Notes
 
+## 0.3.1
+
+### Fixed
+
+- Prevented occasional double navigation when the user manually presses Shorts navigation keys near the middle or end of a video.
+- Manual `ArrowDown`, `ArrowUp`, `PageDown`, and `PageUp` navigation now cancels pending auto-advance work and briefly suppresses completion-triggered auto-advance.
+
+### Package
+
+- Upload file: `dist/ShortsScroll-0.3.1.zip`
+
 ## 0.3.0
 
 Initial Chrome Web Store submission candidate.

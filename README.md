@@ -79,7 +79,7 @@ Channel filters only match collected channel information. Keyword filters use th
 
 ## Chrome Web Store
 
-- Upload package: `dist/ShortsScroll-0.3.0.zip`.
+- Upload package: `dist/ShortsScroll-0.3.1.zip`.
 - Submission notes: `CHROME_WEB_STORE_SUBMISSION.md`.
 - Quick copy fields: `STORE_FORM_QUICK_COPY.md`.
 - Privacy policy draft: `PRIVACY_POLICY.md`.

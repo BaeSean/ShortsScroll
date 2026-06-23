@@ -24,6 +24,7 @@ let lastAttachedShortId = "";
 let filterCheckTimers = [];
 let settingsPollTimer = 0;
 let lastSettingsSignature = "";
+let manualNavigationSuppressUntil = 0;
 
 installGlobalErrorGuard();
 registerStorageChangeListener();
@@ -248,6 +249,11 @@ function resetCycleDetection() {
 }
 
 function handleVideoCompletion(source) {
+  if (isManualNavigationSuppressed()) {
+    debug("completion ignored after manual navigation", { source });
+    updateBadge();
+    return;
+  }
   if (completionHandledForCycle) return;
   completionHandledForCycle = true;
   debug("completion detected", { source, path: location.pathname });
@@ -1349,11 +1355,30 @@ function handleKeydown(event) {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
   if (document.activeElement?.matches("input, textarea, [contenteditable='true']")) return;
 
+  if (isUserShortsNavigationKey(event)) noteManualShortsNavigation(event);
+
   const key = event.key.toLowerCase();
   if (key === "a") {
     event.preventDefault();
     toggleEnabled();
   }
+}
+
+function isUserShortsNavigationKey(event) {
+  if (!isShortsPage() || !event.isTrusted) return false;
+  return ["ArrowDown", "ArrowUp", "PageDown", "PageUp"].includes(event.key);
+}
+
+function noteManualShortsNavigation(event) {
+  manualNavigationSuppressUntil = Date.now() + 2200;
+  clearPendingAdvance();
+  advanceRetryCount = 0;
+  debug("manual navigation detected", { key: event.key });
+  for (const delay of [150, 450, 900]) window.setTimeout(attachToActiveShort, delay);
+}
+
+function isManualNavigationSuppressed() {
+  return Date.now() < manualNavigationSuppressUntil;
 }
 
 function markInteraction(event) {
