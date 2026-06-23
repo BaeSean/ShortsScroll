@@ -23,7 +23,9 @@ const importSettingsFile = document.getElementById("importSettingsFile");
 const testFilter = document.getElementById("testFilter");
 const filterTestResult = document.getElementById("filterTestResult");
 const historyList = document.getElementById("historyList");
+const historySearch = document.getElementById("historySearch");
 let currentLanguage = "ko";
+let historyItems = [];
 
 chrome.storage.sync.get(DEFAULT_SETTINGS, (stored) => {
   const settings = migrateSettings(stored);
@@ -81,6 +83,8 @@ testFilter.addEventListener("click", runFilterTest);
 exportSettings.addEventListener("click", exportCurrentSettings);
 importSettings.addEventListener("click", () => importSettingsFile.click());
 importSettingsFile.addEventListener("change", importSelectedSettings);
+historySearch.addEventListener("input", () => renderHistory(historyItems));
+historyList.addEventListener("click", handleHistoryClick);
 
 function migrateSettings(settings) {
   const next = { ...settings };
@@ -127,25 +131,56 @@ function loadHistory() {
 
 function renderHistory(items) {
   if (!historyList) return;
-  if (!items.length) {
+  historyItems = Array.isArray(items) ? items : [];
+  const visibleItems = filterHistoryItems(historyItems, historySearch.value);
+  if (!historyItems.length) {
     historyList.innerHTML = `<div class="history-empty">${escapeHtml(shortsScrollT(currentLanguage, "historyEmpty"))}</div>`;
     return;
   }
-  historyList.innerHTML = items.map(renderHistoryItem).join("");
+  if (!visibleItems.length) {
+    historyList.innerHTML = `<div class="history-empty">${escapeHtml(shortsScrollT(currentLanguage, "historySearchNoResults"))}</div>`;
+    return;
+  }
+  historyList.innerHTML = visibleItems.map(renderHistoryItem).join("");
+}
+
+function filterHistoryItems(items, query) {
+  const normalizedQuery = normalizeSearchText(query);
+  if (!normalizedQuery) return items;
+  return items.filter((item) => normalizeSearchText([
+    item.title,
+    item.channel,
+    item.url,
+    formatHistoryTime(item.watchedAt)
+  ].join(" ")).includes(normalizedQuery));
 }
 
 function renderHistoryItem(item) {
   const thumbnail = item.thumbnail
     ? `<img class="history-thumb" src="${escapeHtml(item.thumbnail)}" alt="">`
     : `<div class="history-thumb"></div>`;
-  return `<article class="history-item">
+  return `<button class="history-item" type="button" data-url="${escapeHtml(item.url || "")}" title="${escapeHtml(shortsScrollT(currentLanguage, "historyOpenItem"))}">
     ${thumbnail}
     <div>
       <div class="history-title">${escapeHtml(item.title || "-")}</div>
       <div class="history-channel">${escapeHtml(item.channel || "-")}</div>
       <div class="history-time">${escapeHtml(formatHistoryTime(item.watchedAt))}</div>
     </div>
-  </article>`;
+  </button>`;
+}
+
+function handleHistoryClick(event) {
+  const item = event.target.closest(".history-item");
+  const url = item?.dataset.url;
+  if (!url) return;
+  chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
+    if (tab?.id) {
+      chrome.tabs.update(tab.id, { url });
+    } else {
+      chrome.tabs.create({ url });
+    }
+    window.close();
+  });
 }
 
 function formatHistoryTime(value) {
@@ -305,6 +340,10 @@ function escapeHtml(value) {
   })[char]);
 }
 
+function normalizeSearchText(value) {
+  return String(value || "").toLocaleLowerCase().replace(/\s+/g, " ").trim();
+}
+
 function applyTranslations(language) {
   currentLanguage = language;
   document.documentElement.lang = language;
@@ -318,4 +357,5 @@ function applyTranslations(language) {
     node.placeholder = shortsScrollT(language, node.dataset.i18nPlaceholder);
   });
   countUnit.textContent = shortsScrollT(language, "countUnit");
+  renderHistory(historyItems);
 }

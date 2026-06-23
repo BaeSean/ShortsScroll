@@ -83,6 +83,7 @@ p {
 
 select,
 input[type="number"],
+input[type="search"],
 textarea {
   width: 100%;
   box-sizing: border-box;
@@ -94,7 +95,8 @@ textarea {
 }
 
 select,
-input[type="number"] {
+input[type="number"],
+input[type="search"] {
   height: 32px;
   padding: 0 8px;
 }
@@ -271,6 +273,10 @@ textarea {
   overflow: auto;
 }
 
+.history-search-field {
+  margin-bottom: 0;
+}
+
 .history-empty {
   color: #aaa;
   font-size: 12px;
@@ -281,6 +287,16 @@ textarea {
   grid-template-columns: 48px 1fr;
   gap: 10px;
   align-items: center;
+  width: 100%;
+  min-height: 74px;
+  padding: 6px;
+  text-align: left;
+}
+
+.history-item:hover,
+.history-item:focus-visible {
+  border-color: #ff3d55;
+  background: #2a1d22;
 }
 
 .history-thumb {

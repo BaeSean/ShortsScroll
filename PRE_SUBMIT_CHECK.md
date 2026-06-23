@@ -4,9 +4,9 @@ Last checked: 2026-06-23
 
 ## Package
 
-- Upload ZIP: `dist/ShortsScroll-0.3.1.zip`
+- Upload ZIP: `dist/ShortsScroll-0.4.0.zip`
 - Extracted test folder: `release-check`
-- Version: `0.3.1`
+- Version: `0.4.0`
 - Manifest version: `3`
 
 ## Automated Checks
@@ -23,7 +23,7 @@ Last checked: 2026-06-23
 
 ## Manual Checks
 
-Status: required for `0.3.1`.
+Status: required for `0.4.0`.
 
 Install from the extracted `release-check` folder with Chrome `Load unpacked`, then verify:
 
@@ -37,10 +37,12 @@ Install from the extracted `release-check` folder with Chrome `Load unpacked`, t
 - Keyword filters match title/content text, not channel names.
 - Current Short filter test updates without page refresh.
 - Current/recent Shorts appear in History.
+- History search filters items by title, channel, URL, or watched time.
+- Clicking a history item opens that Short in the current tab.
 - History clear and counter reset work.
 - Settings export/import work.
 
-Additional `0.3.1` regression check:
+Additional manual navigation regression check:
 
 - While a Shorts video is playing, press `ArrowDown` near the middle of the video. It should move to only the next video.
 - Press `ArrowDown` again near the end of a video. It should move to only the next video, not the video after that.

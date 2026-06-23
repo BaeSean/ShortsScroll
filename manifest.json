@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ShortsScroll",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Automatically advances YouTube Shorts when the current video finishes.",
   "icons": {
     "16": "assets/icon16.png",

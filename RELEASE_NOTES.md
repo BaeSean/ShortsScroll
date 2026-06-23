@@ -1,5 +1,17 @@
 # ShortsScroll Release Notes
 
+## 0.4.0
+
+### Added
+
+- Added search to the History tab.
+- History search matches saved Shorts by title, channel, URL, and watched time.
+- Added click-to-open behavior for History items, opening the saved Short in the current tab.
+
+### Package
+
+- Upload file: `dist/ShortsScroll-0.4.0.zip`
+
 ## 0.3.1
 
 ### Fixed
